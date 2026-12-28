@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [{ name = "Patchethium", email = "asguftuikh@gmail.com" }]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.0,<3.0"]
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "src/e2k/models/LICENSE.unidic"]
 
 [build-system]
 requires = ["setuptools", "wheel"]
@@ -19,4 +19,4 @@ members = ["e2k_train"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-e2k = ["models/*.safetensors", "models/ngram.json.zip"]
+e2k = ["models/*.safetensors", "models/*.json.zip", "models/LICENSE.unidic"]

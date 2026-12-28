@@ -56,7 +56,7 @@ p2k = P2K(model="turbo")
 
 ### 2. Pitch Accent Prediction
 
-The library includes an RNN-based pitch accent predictor trained on [Unidic](https://clrd.ninjal.ac.jp/unidic/).
+The library includes an RNN-based pitch accent predictor trained on [Unidic](https://clrd.ninjal.ac.jp/unidic/), and a small dictionary of the Unidic words it gets wrong. Words in Unidic get its accent, the model predicts the others.
 
 ```python
 from e2k import AccentPredictor as Ap, C2K
@@ -69,7 +69,7 @@ katakana = c2k(word)
 accent = ap(katakana)
 
 print(f"Katakana: {katakana}, Accent: {accent}")
-# Katakana: ジオガディ, Accent: 2
+# Katakana: ジオガディ, Accent: 3
 ```
 
 ### 3. Pronunciation Validity (N-Gram Model)
@@ -107,7 +107,7 @@ accent.in_table # valid katakana symbols for accent prediction
 
 ## Performance
 
-Evaluated with [`e2k_train/eval.py`](./e2k_train/eval.py) on held-out test splits no model was trained on: 1,566 dictionary words for katakana prediction, 37,594 Unidic entries for accent prediction.
+Evaluated with [`e2k_train/eval.py`](./e2k_train/eval.py) on held-out test splits no model was trained on: 1,566 dictionary words for katakana prediction, 8,158 Unidic readings for accent prediction.
 
 ### Katakana Prediction
 
@@ -125,10 +125,14 @@ Evaluated with [`e2k_train/eval.py`](./e2k_train/eval.py) on held-out test split
 
 | Model           | Accuracy ↑ | Precision ↑ | Recall ↑ | F1 ↑  |
 | --------------- | ---------- | ----------- | -------- | ----- |
-| AccentPredictor | 88.6%      | 89.1%       | 88.6%    | 88.8% |
+| AccentPredictor | 60.6%      | 64.3%       | 60.6%    | 60.7% |
 
 > [!NOTE]
-> Precision, recall and F1 are averaged over accent core positions weighted by their frequency. Unweighted, they're 60.6%, 59.7% and 59.9%, as positions 8 and above appear in few words.
+> This is the model without its dictionary, so the accuracy on words that aren't in Unidic. On the 1,643 loanwords among them, it's 66.2%. Words in Unidic follow its most common accent, by dictionary.
+>
+> Versions before 0.9.0 reported 88.6%, on a split where most test words also appeared in the training data.
+>
+> Precision, recall and F1 are averaged over accent core positions weighted by their frequency. Unweighted, they're 60.9%, 61.0% and 59.3%.
 
 ### Pronunciation Validity
 
@@ -174,7 +178,7 @@ See [here](./e2k_train/README.md) for instructions related to data preparation, 
 
 - **Code**: [Unlicense](https://unlicense.org/)
 - **Dictionaries**: CC-BY-SA (Wiktionary, JMdict/EDICT)
-- **Accent Predictor**: Unidic (GPLv2.0/LGPLv2.1/BSD)
+- **Accent Predictor**: Unidic (GPLv2.0/LGPLv2.1/BSD), the model and its dictionary are distributed under the [BSD license](./src/e2k/models/LICENSE.unidic)
 - **N-Gram Model**: CMUDict (BSD 2-Clause)
 
 > Machine learning weights may be considered derivative works, check the upstream licenses when distributing.

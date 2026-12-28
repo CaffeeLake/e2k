@@ -43,9 +43,10 @@ impl P2K {
 }
 
 impl AccentPredictor {
-    /// Loads the accent model built into the binary.
+    /// Loads the accent model and its dictionary built into the binary.
     pub fn embedded() -> Result<Self> {
-        Self::from_bytes(model!("accent.safetensors"))
+        Self::from_bytes(model!("accent.safetensors"))?
+            .with_dictionary_bytes(model!("accent-dict.json.zip"))
     }
 }
 

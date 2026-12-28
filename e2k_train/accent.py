@@ -16,7 +16,7 @@ from e2k_train.hp import kanas
 
 
 DIM = 256
-SEED = 3407
+SEED = 2  # the best on validation of three
 PATIENCE = 4  # epochs without a better validation accuracy before stopping
 
 VOWELS = {

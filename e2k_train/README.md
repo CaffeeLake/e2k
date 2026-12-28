@@ -75,7 +75,7 @@ The checkpoint will be stored as `vendor/model-{p2k|c2k}.pth`. C2K and P2K train
 
 ### Evaluation
 
-`eval.py` runs the models through the `e2k` runtime on the test split: BLEU, exact match and CER for C2K/P2K, accuracy, on loanwords too, and precision, recall and F1 (weighted and macro) for the accent predictor. Run it from the repository root, with `--help` for more details.
+`eval.py` runs the models through the `e2k` runtime on the test split: BLEU, exact match and CER for C2K/P2K, accuracy, on loanwords too, and precision, recall and F1 (weighted and macro) for the accent predictor, without its dictionary, which has the test words. Run it from the repository root, with `--help` for more details.
 
 ```bash
 # every shipped model
@@ -91,6 +91,12 @@ uv run python -m e2k_train.eval --task c2k --path model-c2k.safetensors
 ```bash
 uv run export.py --model model.pth --p2k --output model-p2k.safetensors
 uv run export.py --model accent.pth --accent --output accent.safetensors
+```
+
+The accent model ships with a dictionary of the UniDic readings it gets wrong. Rebuild it with every new model:
+
+```bash
+uv run accent_dict.py --model accent.safetensors --output accent-dict.json.zip
 ```
 
 Copy the output to `src/e2k/models/` to ship it. `.npz` models from e2k 0.7 and earlier convert with `uv run npz2safetensors.py model.npz`.

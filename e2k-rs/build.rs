@@ -4,12 +4,13 @@
 
 use std::path::Path;
 
-const MODELS: [&str; 6] = [
+const MODELS: [&str; 7] = [
     "model-c2k.safetensors",
     "model-p2k.safetensors",
     "model-c2k-turbo.safetensors",
     "model-p2k-turbo.safetensors",
     "accent.safetensors",
+    "accent-dict.json.zip",
     "ngram.json.zip",
 ];
 

@@ -15,7 +15,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let c2k = C2K::from_path(dir.join("model-c2k.safetensors"))?;
     let p2k = P2K::from_path(dir.join("model-p2k.safetensors"))?;
-    let ap = AccentPredictor::from_path(dir.join("accent.safetensors"))?;
+    let ap = AccentPredictor::from_path(dir.join("accent.safetensors"))?
+        .with_dictionary_path(dir.join("accent-dict.json.zip"))?;
     let ngram = NGram::from_path(dir.join("ngram.json.zip"))?;
 
     if !words.is_empty() {

@@ -1,4 +1,5 @@
 # Description: Inference functions for the E2K model in numpy
+import io
 import zipfile
 import struct
 import numpy as np
@@ -435,13 +436,29 @@ class C2K(BaseE2K):
         super().__init__(model_file("c2k", model), max_len, path)
 
 
+def load_accent_dict(data: bytes) -> Dict[str, int]:
+    """{reading: accent}, stored as {accent: space separated readings}"""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        accents = json.loads(z.read("accent-dict.json"))
+    return {r: int(accent) for accent, rs in accents.items() for r in rs.split(" ")}
+
+
 class AccentPredictor:
     """
-    `path` loads a model file instead of the shipped one.
+    A neural model, plus a dictionary of the UniDic words it gets wrong.
+    `path` loads a model file instead of the shipped one, without the dictionary,
+    as it only fits the shipped model. `dictionary` loads one built for it with
+    `e2k_train/accent_dict.py`.
     """
 
-    def __init__(self, path: Optional[str] = None):
+    def __init__(self, path: Optional[str] = None, dictionary: Optional[str] = None):
         weights, metadata = load_safetensors(read_model("accent.safetensors", path))
+        if path is None or dictionary is not None:
+            self.dictionary = load_accent_dict(
+                read_model("accent-dict.json.zip", dictionary)
+            )
+        else:
+            self.dictionary = {}
         weights = to_fp32(weights)
         self.symbols = list(metadata["in_table"].split("\0"))
         self.in_table = {c: i for i, c in enumerate(self.symbols)}
@@ -469,7 +486,9 @@ class AccentPredictor:
         """
         x: [T]
         """
-        x = list(filter(lambda x: x in self.in_table, x))
+        x = "".join(filter(lambda x: x in self.in_table, x))
+        if x in self.dictionary:
+            return self.dictionary[x]
         x = [self.in_table[c] for c in x]
         x = np.array(x)
         x = self.emb.forward(x)  # [T,N]

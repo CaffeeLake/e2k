@@ -115,7 +115,10 @@ def main():
 
     for task in tasks:
         if task == "accent":
-            r = eval_accent(AccentPredictor(path=args.path), args.lex)
+            model = AccentPredictor(path=args.path)
+            # it has the answers to the test words, only the model is evaluated
+            model.dictionary = {}
+            r = eval_accent(model, args.lex)
             print(f"accent ({r['n']} readings): accuracy {r['accuracy']:.4f}")
             print(f"  loanwords ({r['n_loan']}): accuracy {r['loan_accuracy']:.4f}")
             for average in ["weighted", "macro"]:

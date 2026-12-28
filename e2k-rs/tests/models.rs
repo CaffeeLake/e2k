@@ -58,9 +58,24 @@ fn p2k_turbo() {
 #[test]
 fn accent() {
     let ap = AccentPredictor::from_path(model("accent.safetensors")).unwrap();
-    assert_eq!(ap.predict("ステートレス"), 2);
+    assert_eq!(ap.predict("ステートレス"), 3);
     assert_eq!(ap.predict("ヘパリン"), 1);
     assert_eq!(ap.predict(""), 0);
+}
+
+// The model alone gets ステートレス wrong, see `accent`
+#[test]
+fn accent_dictionary() {
+    let from_files = AccentPredictor::from_path(model("accent.safetensors"))
+        .unwrap()
+        .with_dictionary_path(model("accent-dict.json.zip"))
+        .unwrap();
+    for ap in [from_files, AccentPredictor::embedded().unwrap()] {
+        assert_eq!(ap.predict("ステートレス"), 2);
+        assert_eq!(ap.predict("ステート・レス!"), 2); // symbols are ignored
+        assert_eq!(ap.predict("ヘパリン"), 1);
+        assert_eq!(ap.predict("ジオガディ"), 3); // not in the dictionary
+    }
 }
 
 #[test]
