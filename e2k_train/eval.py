@@ -1,11 +1,12 @@
 """
-Evaluates models through the numpy runtime of `e2k`, on the test split of
-`train.split`: the words no model is trained on.
+Evaluates models through the numpy runtime of `e2k`, on the test splits of
+`train.split` and `accent.split_accent`: the words no model is trained on.
 
 C2K/P2K: BLEU (3-gram over katakana, against every reference spelling), exact
 match against any reference, and CER against the closest one.
 Accent: accuracy, and precision, recall and F1 over accent core positions,
-weighted by support (macro too, it's dominated by positions of a few words).
+weighted by support (macro too, it's dominated by positions of a few words),
+and accuracy on the loanwords alone, what C2K and P2K output.
 
 Run from the repository root, by default on every shipped model:
     uv run python -m e2k_train.eval
@@ -82,11 +83,17 @@ def eval_accent(model, lex: str):
     from e2k_train.accent import AccentDataset
 
     ds = AccentDataset(lex)
-    _, _, test = split(len(ds))
+    _, _, test = ds.split()
     labels = [int(ds.data[i][1]) for i in test]
     preds = [model(ds.data[i][0]) for i in test]
-    acc = float(np.mean(np.array(preds) == np.array(labels)))
-    r = {"n": len(test), "accuracy": acc}
+    correct = np.array(preds) == np.array(labels)
+    loan = np.array([ds.loan[i] for i in test])
+    r = {
+        "n": len(test),
+        "accuracy": float(correct.mean()),
+        "n_loan": int(loan.sum()),
+        "loan_accuracy": float(correct[loan].mean()),
+    }
     for average in ["weighted", "macro"]:
         prf = precision_recall_fscore_support(
             labels, preds, average=average, zero_division=0
@@ -109,7 +116,8 @@ def main():
     for task in tasks:
         if task == "accent":
             r = eval_accent(AccentPredictor(path=args.path), args.lex)
-            print(f"accent ({r['n']} entries): accuracy {r['accuracy']:.4f}")
+            print(f"accent ({r['n']} readings): accuracy {r['accuracy']:.4f}")
+            print(f"  loanwords ({r['n_loan']}): accuracy {r['loan_accuracy']:.4f}")
             for average in ["weighted", "macro"]:
                 m = r[average]
                 print(

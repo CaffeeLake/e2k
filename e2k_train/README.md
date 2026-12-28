@@ -52,6 +52,8 @@ Train the accent predictor:
 uv run accent.py
 ```
 
+UniDic has a row for every inflection and spelling of a word, so the data is reduced to one entry per reading, and split 90/5/5 by pronunciation (`split_accent` in `accent.py`): no pronunciation is in two splits. The checkpoint with the best validation accuracy is kept, and training stops after 4 epochs without a better one.
+
 ### 3. N-Gram Model
 
 Download [cmudict.dict](https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict) and place it in `e2k_train/vendor/`.
@@ -69,11 +71,11 @@ Copy `vendor/ngram.json.zip` to `src/e2k/models/` to ship it. `ngram_kn.py` and 
 uv run train.py --data ./vendor/katakana_dict.jsonl [--p2k]
 ```
 
-The checkpoint will be stored as `vendor/model-{p2k|c2k}.pth`. Every model trains on the same fixed 90/5/5 train/val/test split (`split` in `train.py`), so the test words stay unseen. `shrink.py` trains the same model as its teacher before cutting it down to the turbo width.
+The checkpoint will be stored as `vendor/model-{p2k|c2k}.pth`. C2K and P2K train on the same fixed 90/5/5 train/val/test split (`split` in `train.py`), so the test words stay unseen. `shrink.py` trains the same model as its teacher before cutting it down to the turbo width.
 
 ### Evaluation
 
-`eval.py` runs the models through the `e2k` runtime on the test split: BLEU, exact match and CER for C2K/P2K, accuracy and precision, recall and F1 (weighted and macro) for the accent predictor. Run it from the repository root, with `--help` for more details.
+`eval.py` runs the models through the `e2k` runtime on the test split: BLEU, exact match and CER for C2K/P2K, accuracy, on loanwords too, and precision, recall and F1 (weighted and macro) for the accent predictor. Run it from the repository root, with `--help` for more details.
 
 ```bash
 # every shipped model

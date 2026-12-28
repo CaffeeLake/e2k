@@ -13,7 +13,6 @@ dependencies = [
   "safetensors>=0.5.2",
   "tensorboard>=2.18.0",
   "torch>=2.5.0",
-  "torcheval>=0.0.7",
   "tqdm>=4.67.1",
   "matplotlib>=3.10.3",
   "ipykernel>=6.29.5",
